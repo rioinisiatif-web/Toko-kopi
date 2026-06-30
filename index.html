@@ -172,9 +172,8 @@
             tampilkanRiwayat();
 
             // 3. WHATSAPP LOGIC: Kirim pesan
-            const nomorTelp = "6285801082394";
             const teks = `Halo Toko Kopi Hangat, saya *${nama}* ingin memesan *${jumlah} cup ${menu}*.\n\n*Total Tagihan:* ${totalTeks}\n\nMohon segera diproses!`;
-            const urlWhatsApp = `https://wa.me{nomorTelp}?text=${encodeURIComponent(teks)}`;
+            const urlWhatsApp = `https://wa.me/6285801082394`;
             window.open(urlWhatsApp, '_blank');
             
             // Reset form setelah memesan
