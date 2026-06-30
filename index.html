@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Kopi Hangat - Ultimate Version</title>
+    <style>
+        :root { --utama: #6f4e37; --gelap: #3d2b1f; --terang: #f5ebe6; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; background-color: #faf7f5; color: #333; }
+        header { background-color: var(--utama); color: white; padding: 20px; text-align: center; }
+        nav a { color: white; margin: 0 15px; text-decoration: none; font-weight: bold; }
+        
+        .konten-utama { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 20px; 
+            max-width: 1000px; 
+            margin: 30px auto; 
+            padding: 0 20px; 
+        }
+        
+        .kontainer { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .full-width { grid-column: span 2; } 
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; font-size: 14px; }
+        th { background-color: var(--terang); color: var(--gelap); }
+        
+        form { display: flex; flex-direction: column; gap: 12px; background: var(--terang); padding: 20px; border-radius: 8px; }
+        input, select, button { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+        
+        .total-box { 
+            background: var(--gelap); 
+            color: white; 
+            padding: 15px; 
+            border-radius: 6px; 
+            text-align: center; 
+            font-size: 18px; 
+            font-weight: bold; 
+        }
+        
+        button { background-color: var(--utama); color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: var(--gelap); }
+        
+        /* Gaya Khusus Tabel Riwayat */
+        .badge { background: #e28743; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .btn-bersihkan { background-color: #d9534f; margin-top: 15px; padding: 8px; font-size: 14px; }
+        .btn-bersihkan:hover { background-color: #c9302c; }
+        
+        footer { text-align: center; padding: 20px; color: #777; font-size: 14px; }
+
+        @media (max-width: 768px) {
+            .konten-utama { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Toko Kopi Hangat</h1>
+        <nav>
+            <a href="#beranda">Beranda</a>
+            <a href="#riwayat-section">Riwayat Pesanan</a>
+        </nav>
+    </header>
+
+    <main class="konten-utama">
+        
+        <!-- KOLOM KIRI: Form Pemesanan -->
+        <div class="kontainer">
+            <h2>Formulir Pemesanan</h2>
+            <form id="formKopi" onsubmit="prosesPesanan(event)">
+                <label for="nama">Nama Lengkap:</label>
+                <input type="text" id="nama" placeholder="Masukkan nama Anda" required>
+
+                <label for="pilihanMenu">Pilih Kopi:</label>
+                <select id="pilihanMenu" onchange="hitungTotal()" required>
+                    <option value="">-- Pilih Menu --</option>
+                    <option value="Espresso" data-harga="20000">Espresso (Rp 20.000)</option>
+                    <option value="Kopi Susu Gula Aren" data-harga="25000">Kopi Susu Gula Aren (Rp 25.000)</option>
+                    <option value="Matcha Latte" data-harga="28000">Matcha Latte (Rp 28.000)</option>
+                </select>
+
+                <label for="jumlah">Jumlah:</label>
+                <input type="number" id="jumlah" min="1" value="1" oninput="hitungTotal()" required>
+
+                <div class="total-box">
+                    Total: <span id="tampilanTotal">Rp 0</span>
+                </div>
+
+                <button type="submit">Kirim Pesanan via WhatsApp</button>
+            </form>
+        </div>
+
+        <!-- KOLOM KANAN: Daftar Menu Acuan -->
+        <div class="kontainer">
+            <h2>Daftar Menu Favorit</h2>
+            <table>
+                <thead>
+                    <tr><th>Nama Menu</th><th>Harga</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Espresso</td><td>Rp 20.000</td></tr>
+                    <tr><td>Kopi Susu Gula Aren</td><td>Rp 25.000</td></tr>
+                    <tr><td>Matcha Latte</td><td>Rp 28.000</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- KOLOM BAWAH (Full Width): Riwayat Database LocalStorage -->
+        <div class="kontainer full-width" id="riwayat-section">
+            <h2>Riwayat Pesanan Anda (Disimpan di Browser)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Waktu</th>
+                        <th>Nama Pembeli</th>
+                        <th>Pesanan</th>
+                        <th>Total Bayar</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelRiwayat">
+                    <!-- Data dari LocalStorage akan disuntikkan ke sini oleh JavaScript -->
+                </tbody>
+            </table>
+            <button class="btn-bersihkan" onclick="hapusRiwayat()">Bersihkan Riwayat</button>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Toko Kopi Hangat. Semua Hak Dilindungi.</p>
+    </footer>
+
+    <script>
+        // Jalankan fungsi ini otomatis setiap kali halaman web selesai dimuat
+        window.onload = function() {
+            tampilkanRiwayat();
+        };
+
+        function hitungTotal() {
+            const selectMenu = document.getElementById('pilihanMenu');
+            const harga = selectMenu.options[selectMenu.selectedIndex].getAttribute('data-harga') || 0;
+            const jumlah = document.getElementById('jumlah').value || 0;
+            const total = harga * jumlah;
+            document.getElementById('tampilanTotal').innerText = "Rp " + total.toLocaleString('id-ID');
+        }
+
+        function prosesPesanan(event) {
+            event.preventDefault();
+            const nama = document.getElementById('nama').value;
+            const menu = document.getElementById('pilihanMenu').value;
+            const jumlah = document.getElementById('jumlah').value;
+            const totalTeks = document.getElementById('tampilanTotal').innerText;
+            const waktuSekarang = new Date().toLocaleString('id-ID', { hour: '2-digit', minute:'2-digit', day:'numeric', month:'short' });
+
+            // 1. STRUKTUR DATA: Membuat objek pesanan baru
+            const pesananBaru = {
+                waktu: waktuSekarang,
+                nama: nama,
+                detail: `${jumlah}x ${menu}`,
+                total: totalTeks
+            };
+
+            // 2. LOCALSTORAGE LOGIC: Ambil data lama, gabungkan dengan yang baru, lalu simpan kembali
+            let daftarPesanan = JSON.parse(localStorage.getItem('riwayatKopi')) || [];
+            daftarPesanan.push(pesananBaru);
+            localStorage.setItem('riwayatKopi', JSON.stringify(daftarPesanan));
+
+            // Perbarui tampilan tabel riwayat di layar
+            tampilkanRiwayat();
+
+            // 3. WHATSAPP LOGIC: Kirim pesan
+            const teks = `Halo Toko Kopi Hangat, saya *${nama}* ingin memesan *${jumlah} cup ${menu}*.\n\n*Total Tagihan:* ${totalTeks}\n\nMohon segera diproses!`;
+            const urlWhatsApp = `https://wa.me{encodeURIComponent(teks)}`;
+            window.open(urlWhatsApp, '_blank');
+            
+            // Reset form setelah memesan
+            document.getElementById('formKopi').reset();
+            document.getElementById('tampilanTotal').innerText = "Rp 0";
+        }
+
+        // Fungsi untuk mengambil data dari LocalStorage dan mengubahnya menjadi baris tabel HTML
+        function tampilkanRiwayat() {
+            const tabel = document.getElementById('tabelRiwayat');
+            const daftarPesanan = JSON.parse(localStorage.getItem('riwayatKopi')) || [];
+            
+            // Bersihkan isi tabel lama agar tidak double saat dirender ulang
+            tabel.innerHTML = ""; 
+
+            if (daftarPesanan.length === 0) {
+                tabel.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#999;">Belum ada riwayat pesanan.</td></tr>`;
+                return;
+            }
+
+            // Lakukan perulangan (looping) untuk menyusun baris data
+            daftarPesanan.forEach(function(item) {
+                const baris = `<tr>
+                    <td><span class="badge">${item.waktu}</span></td>
+                    <td>${item.nama}</td>
+                    <td>${item.detail}</td>
+                    <td><strong>${item.total}</strong></td>
+                </tr>`;
+                tabel.innerHTML += baris; // Suntikkan baris baru ke dalam tabel HTML
+            });
+        }
+
+        // Fungsi untuk menghapus database lokal
+        function deleteRiwayat() {
+            if(confirm("Apakah Anda yakin ingin menghapus semua riwayat pesanan?")) {
+                localStorage.removeItem('riwayatKopi');
+                tampilkanRiwayat();
+            }
+        }
+    </script>
+
+</body>
+</html>
